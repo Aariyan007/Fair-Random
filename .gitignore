@@ -1,0 +1,23 @@
+# Secrets: API keys live in .env and must never be committed
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+build/
+dist/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# OS and editors
+.DS_Store
+.idea/
+.vscode/
