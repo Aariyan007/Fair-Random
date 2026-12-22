@@ -219,12 +219,14 @@ Illustrative scores:
 | "Pick a random number between 1 and 50" | `number` | 0.95 | low 1, high 50 |
 | "Flip a coin" | `coin` | 0.95 | |
 | "Roll 2d6" | `dice` | 0.9 | sides 6, count 2 |
-| "Shuffle these names: Ana, Ben, Tom" | `shuffle` | 0.9 | three items |
-| "Who should go first, Ana or Ben?" | `pick` | 0.6 | two items |
+| "Shuffle these names: Ana, Ben, Tom" | `shuffle` | 0.9 | |
+| "Who should go first, Ana or Ben?" | `pick` | 0.6 | |
 | "Think of a number and I'll guess it" | `secret_game` | 0.9 | |
 | "Pick a good name for my cat" | `none` | 0.2 | |
 
 The last row shows why the detector scores instead of matching keywords: "pick" alone does not mean random.
+
+The detector reads parameters only for number ranges and dice. Items to shuffle or pick come from the model's tool call, because pulling names out of free text is unreliable.
 
 ## 8. Relay check and draw cap
 
@@ -282,7 +284,7 @@ The wrapped condition is charted from the model's final text, not from the draw 
 flowchart LR
     pr["Push or pull request"] --> lint["ruff lint and format check"]
     lint --> types["mypy --strict"]
-    types --> tests["pytest on Python 3.10 to 3.14<br/>coverage at least 90%"]
+    types --> tests["pytest on Python 3.10 to 3.15<br/>coverage at least 90%"]
     tests --> stat["Statistical tests<br/>alpha 1e-6"]
     stat --> build["Build sdist and wheel<br/>check metadata"]
     tag["Tag vX.Y.Z"] --> rel{"All checks green?"}

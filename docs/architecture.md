@@ -149,13 +149,15 @@ The core uses only the Python standard library. Each integration is an optional 
 fair-random/
 ├── src/fair_random/
 │   ├── __init__.py          # wrap(), FairRandom, public types
+│   ├── _api.py              # the FairRandom class
 │   ├── py.typed
 │   ├── errors.py            # FairRandomError and subclasses
 │   ├── core/
 │   │   ├── sources.py       # EntropySource, OsSource, SeededSource
 │   │   ├── draws.py         # random_int, coin_flip, roll_dice, shuffle, pick
-│   │   ├── commit.py        # commit(), reveal(), verify()
+│   │   ├── commit.py        # commit(), verify(), Commitment, Reveal
 │   │   ├── store.py         # SecretStore protocol, MemoryStore
+│   │   ├── games.py         # SecretGames: start, check_guess, reveal
 │   │   ├── ledger.py        # Ledger, Receipt, re-roll cap
 │   │   ├── intent.py        # detect() returns an Intent with a confidence score
 │   │   ├── relay.py         # check() returns a RelayResult
@@ -316,7 +318,7 @@ classDiagram
         +int sequence
         +str tool
         +dict args
-        +list values
+        +tuple values
         +str source
         +datetime drawn_at
         +bool relay_ok
@@ -332,10 +334,8 @@ classDiagram
         -bytes nonce
     }
     class Commitment {
-        +str game_id
         +str digest_hex
         +str scheme
-        +dict context
     }
     class Reveal {
         +int value
@@ -492,7 +492,7 @@ fair-random cannot protect against an operator who changes the library itself. F
 
 The pipeline diagram is in [flows.md, section 10](flows.md#10-ci-and-release).
 
-- Tooling: `uv` for environments and `hatchling` for builds. Supported Python versions: 3.10 to 3.14.
+- Tooling: `uv` for environments and `hatchling` for builds. Supported Python versions: 3.10 to 3.15.
 - Versions follow Semantic Versioning. 0.x releases may change the API. `CHANGELOG.md` follows the Keep a Changelog format.
 - PyPI publishing uses trusted publishing (OIDC), so the repository stores no long-lived token.
 - Each release also publishes the MCP server's Docker image to GitHub Container Registry.
@@ -520,6 +520,6 @@ The pipeline diagram is in [flows.md, section 10](flows.md#10-ci-and-release).
 
 1. **Hidden tool calls followed by an app tool call.** If the model draws a value and then calls one of your tools, the next request's history lacks the hidden draw. Option A (preferred): keep the hidden messages for a short time and splice them back in on the next call, matched by tool-call id. Option B: return them to the app as extra messages, which breaks drop-in use.
 2. **Default relay policy:** retry and then warn, or raise?
-3. **Lowest Python version:** 3.10 (the MCP SDK's minimum) or 3.11?
+3. **Lowest Python version:** settled on 3.10, the MCP SDK's minimum. CI tests 3.10 to 3.15.
 4. **Gateway:** is LiteLLM the right first target?
 5. **Package name:** is `fair-random` still free on PyPI?

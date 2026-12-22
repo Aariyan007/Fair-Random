@@ -1,0 +1,56 @@
+{
+  "scheme": "fair-random/commit/v1",
+  "description": "commitment = lowercase hex of SHA-256(scheme as ASCII bytes || nonce bytes || payload). payload = UTF-8 bytes of the canonical JSON of {\"context\": context, \"value\": value}: keys sorted, no spaces, non-ASCII characters written as-is, no floats.",
+  "vectors": [
+    {
+      "name": "secret-number",
+      "nonce": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "value": 23,
+      "context": {
+        "game_id": "g-7f3a9c1e",
+        "low": 1,
+        "high": 100
+      },
+      "payload": "{\"context\":{\"game_id\":\"g-7f3a9c1e\",\"high\":100,\"low\":1},\"value\":23}",
+      "commitment": "b42eebafc329844d9400e9900602927277bbd178da51e7247cbf5ce4757c3bb9"
+    },
+    {
+      "name": "unicode-text",
+      "nonce": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "value": "Zoë",
+      "context": {
+        "draw": "raffle-1",
+        "entrants": [
+          "Ana",
+          "Ben",
+          "Zoë"
+        ]
+      },
+      "payload": "{\"context\":{\"draw\":\"raffle-1\",\"entrants\":[\"Ana\",\"Ben\",\"Zoë\"]},\"value\":\"Zoë\"}",
+      "commitment": "abdc90245b54498e19cc45bfacbde86a6ec425a22e0cf59af771f0d77646e583"
+    },
+    {
+      "name": "list-value-empty-context",
+      "nonce": "0000000000000000000000000000000000000000000000000000000000000000",
+      "value": [
+        3,
+        1,
+        2
+      ],
+      "context": {},
+      "payload": "{\"context\":{},\"value\":[3,1,2]}",
+      "commitment": "11219392506ecbde59c03468d7f56acf6292766e5fb93f9c978398f3be95ebfc"
+    },
+    {
+      "name": "negative-and-big-integers",
+      "nonce": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5",
+      "value": -9223372036854775808,
+      "context": {
+        "note": "64-bit edge",
+        "max": 9223372036854775807
+      },
+      "payload": "{\"context\":{\"max\":9223372036854775807,\"note\":\"64-bit edge\"},\"value\":-9223372036854775808}",
+      "commitment": "8a5d4e735ae6507a83d1ec1aae80eddd6913bb763802ec97b41a404c60006764"
+    }
+  ]
+}
