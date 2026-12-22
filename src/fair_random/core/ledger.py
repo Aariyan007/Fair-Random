@@ -92,6 +92,7 @@ class Turn:
         self._ledger = ledger
         self.turn_id = turn_id
         self._draws: list[Receipt] = []
+        self._lock = threading.Lock()  # threads may share a turn (parallel tool calls)
 
     @property
     def draws(self) -> list[Receipt]:
@@ -112,25 +113,27 @@ class Turn:
     def record(
         self, tool: str, args: Mapping[str, Any], values: Sequence[Any], source: str
     ) -> Receipt:
-        """Record one draw and return its receipt."""
-        self.require_capacity()
-        receipt = Receipt(
-            receipt_id="r-" + secrets.token_hex(4),
-            turn_id=self.turn_id,
-            sequence=len(self._draws) + 1,
-            tool=tool,
-            args=dict(args),
-            values=tuple(values),
-            source=source,
-            drawn_at=self._ledger.now(),
-        )
-        self._draws.append(receipt)
+        """Record one draw and return its receipt. The cap is checked again under the lock."""
+        with self._lock:
+            self.require_capacity()
+            receipt = Receipt(
+                receipt_id="r-" + secrets.token_hex(4),
+                turn_id=self.turn_id,
+                sequence=len(self._draws) + 1,
+                tool=tool,
+                args=dict(args),
+                values=tuple(values),
+                source=source,
+                drawn_at=self._ledger.now(),
+            )
+            self._draws.append(receipt)
         self._ledger._add(receipt)
         return receipt
 
     def mark_relay(self, ok: bool) -> None:
         """Store the relay check's verdict on every receipt of this turn."""
-        updated = [replace(receipt, relay_ok=ok) for receipt in self._draws]
-        for old, new in zip(self._draws, updated, strict=True):
-            self._ledger._swap(old, new)
-        self._draws = updated
+        with self._lock:
+            updated = [replace(receipt, relay_ok=ok) for receipt in self._draws]
+            for old, new in zip(self._draws, updated, strict=True):
+                self._ledger._swap(old, new)
+            self._draws = updated

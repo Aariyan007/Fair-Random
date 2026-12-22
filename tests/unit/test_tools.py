@@ -235,3 +235,29 @@ def test_bad_prefixes_are_refused(seeded: SeededSource, prefix: str) -> None:
 
 def test_to_json_is_compact_and_keeps_unicode() -> None:
     assert ToolResult({"items": ["Zo\u00eb"]}).to_json() == '{"items":["Zo\u00eb"]}'
+
+
+@pytest.mark.parametrize(
+    "big", [10**5000, -(10**5000), 1e300], ids=["huge", "huge-negative", "huge-float"]
+)
+def test_huge_integers_in_a_mapping_become_error_results(
+    dispatcher: Dispatcher, turn: Turn, big: Any
+) -> None:
+    for name, args in [
+        ("random_int", {"low": big, "high": 0}),
+        ("random_int", {"low": big, "high": big}),
+        ("start_secret_number", {"low": big, "high": 0}),
+    ]:
+        result = call(dispatcher, turn, name, args)
+        assert result.is_error
+        assert "too large" in result.content["error"]
+        result.to_json()
+
+
+@pytest.mark.parametrize("arguments", [[1, 2], 5, b"{}", 2.5])
+def test_arguments_that_are_not_an_object_become_error_results(
+    dispatcher: Dispatcher, turn: Turn, arguments: Any
+) -> None:
+    result = call(dispatcher, turn, "random_int", arguments)
+    assert result.is_error
+    assert "must be a JSON object" in result.content["error"]

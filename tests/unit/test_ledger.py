@@ -2,13 +2,14 @@
 
 from __future__ import annotations
 
+import contextlib
 import re
 import threading
 from datetime import datetime, timezone
 
 import pytest
 
-from fair_random.core.ledger import MAX_KEPT_RECEIPTS, Ledger, Receipt
+from fair_random.core.ledger import MAX_KEPT_RECEIPTS, Ledger, Receipt, Turn
 from fair_random.errors import ConfigError, DrawLimitError
 
 NOON = datetime(2026, 12, 8, 12, 0, tzinfo=timezone.utc)
@@ -119,3 +120,21 @@ def test_many_threads_at_once() -> None:
     for thread in threads:
         thread.join()
     assert len(ledger.receipts()) == 800
+
+
+def test_threads_sharing_one_turn_cannot_pass_the_cap() -> None:
+    for _ in range(50):
+        turn = Ledger(max_draws_per_turn=2).begin_turn()
+        barrier = threading.Barrier(8)
+
+        def worker(turn: Turn = turn, barrier: threading.Barrier = barrier) -> None:
+            barrier.wait()
+            with contextlib.suppress(DrawLimitError):
+                turn.record("coin_flip", {}, ["heads"], "os")
+
+        threads = [threading.Thread(target=worker) for _ in range(8)]
+        for thread in threads:
+            thread.start()
+        for thread in threads:
+            thread.join()
+        assert len(turn.draws) == 2

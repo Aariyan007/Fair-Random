@@ -23,6 +23,7 @@ _FINAL = (
     "to get a different result."
 )
 _PREFIX = re.compile(r"[A-Za-z0-9_-]{1,16}")
+_MAX_MAGNITUDE = 10**30
 
 
 @dataclass(frozen=True)
@@ -330,8 +331,10 @@ def _parse_arguments(arguments: Mapping[str, Any] | str | None) -> dict[str, Any
         if not arguments.strip():
             return {}
         parsed = _load_json(arguments, "arguments")
-    else:
+    elif isinstance(arguments, Mapping):
         parsed = dict(arguments)
+    else:
+        raise ConfigError("arguments must be a JSON object")
     if not isinstance(parsed, dict):
         raise ConfigError("arguments must be a JSON object")
     return parsed
@@ -353,10 +356,13 @@ def _as_int(args: Mapping[str, Any], key: str, default: int | None = None) -> in
         return default
     if isinstance(value, bool):
         raise ConfigError(f"{key} must be an integer, got {value!r}")
-    if isinstance(value, int):
-        return value
     if isinstance(value, float) and value.is_integer():
-        return int(value)
+        value = int(value)
+    if isinstance(value, int):
+        # Bigger numbers cannot even be printed in an error message (Python's 4,300-digit limit).
+        if abs(value) >= _MAX_MAGNITUDE:
+            raise ConfigError(f"{key} is too large: use at most 30 digits")
+        return value
     if isinstance(value, str) and re.fullmatch(r"\s*[-+]?\d{1,30}\s*", value):
         return int(value)
     raise ConfigError(f"{key} must be an integer, got {value!r}")
