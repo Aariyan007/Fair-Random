@@ -194,6 +194,16 @@ The full component, data model, sequence and state diagrams are in [docs/archite
 
 The design is open for review. Open an issue for anything that looks wrong or missing, especially the [open questions](docs/architecture.md#14-open-questions).
 
+To work on the code, install [uv](https://docs.astral.sh/uv/), then run these from the repository root:
+
+```bash
+uv sync                              # create .venv with the package and the dev tools
+uv run pytest --cov                  # every test, with coverage (at least 90%)
+uv run pytest -m "not statistical"   # skip the statistical checks of the generator
+uv run ruff format && uv run ruff check
+uv run mypy                          # strict type checking
+```
+
 ## License
 
 [MIT](LICENSE)
