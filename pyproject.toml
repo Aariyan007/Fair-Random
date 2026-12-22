@@ -1,0 +1,79 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "fair-random"
+version = "0.1.0.dev0"
+description = "Fair randomness for LLM apps: a secure generator picks, the model only relays."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Aariyan007" }]
+keywords = ["llm", "random", "randomness", "csprng", "commit-reveal", "mcp"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+    "Topic :: Security :: Cryptography",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Typing :: Typed",
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/Aariyan007/Fair-Random"
+Issues = "https://github.com/Aariyan007/Fair-Random/issues"
+Changelog = "https://github.com/Aariyan007/Fair-Random/blob/main/CHANGELOG.md"
+
+[dependency-groups]
+test = ["hypothesis>=6.100", "pytest>=8", "pytest-cov>=5"]
+lint = ["mypy>=1.11", "ruff>=0.6"]
+dev = [{ include-group = "test" }, { include-group = "lint" }]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/fair_random"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = ["-ra", "--strict-markers", "--strict-config"]
+xfail_strict = true
+markers = ["statistical: chi-square checks of the real generator (slower)"]
+
+[tool.coverage.run]
+branch = true
+source = ["fair_random"]
+
+[tool.coverage.report]
+fail_under = 90
+show_missing = true
+exclude_also = ["^\\s*\\.\\.\\.$", "if TYPE_CHECKING:"]
+
+[tool.mypy]
+strict = true
+python_version = "3.10"
+files = ["src", "tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+# Ruff 0.17 also formats code in Markdown; the docs keep their hand-aligned examples.
+extend-exclude = ["*.md"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF", "S", "PT", "C4"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["fair_random", "tests"]
